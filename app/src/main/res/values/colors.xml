@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<color name="white">#FFFFFFFF</color>
+<!-- Primary Colors -->
+<color name="primary_blue">#1A237E</color>
+<color name="primary_blue_dark">#0D47A1</color>
+<color name="primary_blue_light">#3F51B5</color>
+
+<!-- Status Colors -->
+<color name="success_green">#4CAF50</color>
+<color name="success_green_dark">#388E3C</color>
+<color name="warning_red">#F44336</color>
+<color name="warning_red_dark">#D32F2F</color>
+<color name="warning_orange">#FF9800</color>
+
+
+<!-- Phase Colors -->
+<color name="phase_red">#F44336</color>
+<color name="phase_yellow">#FF9800</color>
+<color name="phase_blue">#2196F3</color>
+
+<!-- Background Colors -->
+<color name="background_light">#FAFAFA</color>
+<color name="background_white">#FFFFFF</color>
+<color name="card_background">#FFFFFF</color>
+
+<!-- Text Colors -->
+<color name="text_primary">#1A237E</color>
+<color name="text_secondary">#666666</color>
+<color name="text_white">#FFFFFF</color>
+<color name="text_hint">#9E9E9E</color>
+
+<!-- Accent Colors -->
+<color name="accent_purple">#9C27B0</color>
+<color name="accent_teal">#009688</color>
+<color name="accent_indigo">#3F51B5</color>
+
+<!-- Neutral Colors -->
+<color name="gray_light">#F5F5F5</color>
+<color name="gray_medium">#E0E0E0</color>
+<color name="gray_dark">#757575</color>
+<color name="black">#000000</color>
+
+<!-- Transparent Colors -->
+<color name="transparent">#00000000</color>
+<color name="semi_transparent">#80000000</color>
+
+<!-- Indicator Colors -->
+<color name="indicator_active">#4CAF50</color>
+<color name="indicator_inactive">#BDBDBD</color>
+
+<!-- Control Button Colors -->
+<color name="button_start">#4CAF50</color>
+<color name="button_stop">#F44336</color>
+<color name="button_control">#2196F3</color>
+<color name="button_secondary">#9C27B0</color>
+    <color name="green">#4CAF50</color>
+    <color name="red">#F44336</color>
+    <color name="gray">#CCCCCC</color>
+</resources>

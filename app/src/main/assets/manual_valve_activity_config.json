@@ -1,0 +1,479 @@
+{
+  "manual_valve_activity_dual_topic": {
+    "mqtt_configuration": {
+      "client_id_prefix": "ManualValveClient_",
+      "qos": 1,
+      "unified_topic": "ACPIPL/manual_valve",
+      "individual_valve_topics": {
+        "valve1": "ACPIPL/valve1",
+        "valve2": "ACPIPL/valve2",
+        "valve3": "ACPIPL/valve3"
+      }
+    },
+    "dual_publishing_strategy": {
+      "description": "All valve operations publish to BOTH single topic (JSON) and individual topics (simple)",
+      "single_topic_messages": {
+        "topic": "ACPIPL/manual_valve",
+        "format": "Complex JSON with wrapper structure",
+        "purpose": "Detailed monitoring, logging, system integration"
+      },
+      "individual_topic_messages": {
+        "topics": ["ACPIPL/valve1", "ACPIPL/valve2", "ACPIPL/valve3"],
+        "format": "Simple string (ON/OFF)",
+        "purpose": "Direct valve control, simple automation, legacy compatibility"
+      }
+    },
+    "subscription_requirements": {
+      "for_detailed_monitoring": {
+        "single_subscription": "ACPIPL/manual_valve",
+        "receives_all_messages": [
+          "Valve commands with metadata",
+          "System status updates",
+          "Safety warnings",
+          "Connection status",
+          "User interactions",
+          "Navigation events"
+        ]
+      },
+      "for_simple_valve_control": {
+        "individual_subscriptions": [
+          "ACPIPL/valve1",
+          "ACPIPL/valve2",
+          "ACPIPL/valve3"
+        ],
+        "receives_simple_messages": [
+          "ON - when valve is opened",
+          "OFF - when valve is closed"
+        ]
+      },
+      "for_complete_system": {
+        "recommended_subscriptions": [
+          "ACPIPL/manual_valve",
+          "ACPIPL/valve1",
+          "ACPIPL/valve2",
+          "ACPIPL/valve3"
+        ]
+      }
+    },
+    "unified_message_structure": {
+      "single_topic_format": {
+        "message_type": "string (valve_command|valve_status|system_status|connection_status|navigation|user_interaction|simple_command)",
+        "timestamp": "long",
+        "client_id": "string",
+        "activity": "string (ManualValveActivity)",
+        "payload": "object (varies by message_type)"
+      },
+      "individual_topic_format": {
+        "format": "string",
+        "values": ["ON", "OFF"],
+        "encoding": "UTF-8"
+      }
+    },
+    "message_types": {
+      "valve_command": {
+        "published_to": "ACPIPL/manual_valve",
+        "message_type": "valve_command",
+        "payload": {
+          "valve_name": "string (valve1|valve2|valve3)",
+          "action": "string (toggle|toggle_rejected)",
+          "state": "boolean",
+          "state_text": "string (ON|OFF)",
+          "message": "string",
+          "original_mqtt_topic": "string (individual topic for reference)"
+        },
+        "example": {
+          "message_type": "valve_command",
+          "timestamp": 1634567890123,
+          "client_id": "ManualValveClient_1634567890123",
+          "activity": "ManualValveActivity",
+          "payload": {
+            "valve_name": "valve1",
+            "action": "toggle",
+            "state": true,
+            "state_text": "ON",
+            "message": "Valve toggled successfully",
+            "original_mqtt_topic": "ACPIPL/valve1"
+          }
+        },
+        "simultaneous_simple_message": {
+          "topic": "ACPIPL/valve1",
+          "message": "ON"
+        }
+      },
+      "valve_status": {
+        "published_to": "ACPIPL/manual_valve",
+        "message_type": "valve_status",
+        "payload": {
+          "event_type": "string (valve_toggled|toggle_rejected|safety_violation|initialization)",
+          "message": "string",
+          "valve_states": {
+            "valve1": "boolean",
+            "valve2": "boolean",
+            "valve3": "boolean"
+          },
+          "active_valves_count": "integer"
+        },
+        "example": {
+          "message_type": "valve_status",
+          "timestamp": 1634567890123,
+          "client_id": "ManualValveClient_1634567890123",
+          "activity": "ManualValveActivity",
+          "payload": {
+            "event_type": "valve_toggled",
+            "message": "valve1 valve opened",
+            "valve_states": {
+              "valve1": true,
+              "valve2": false,
+              "valve3": false
+            },
+            "active_valves_count": 1
+          }
+        }
+      },
+      "simple_command": {
+        "published_to": "ACPIPL/manual_valve",
+        "message_type": "simple_command",
+        "payload": {
+          "valve_name": "string (valve1|valve2|valve3)",
+          "state": "string (ON|OFF)",
+          "original_topic": "string"
+        },
+        "example": {
+          "message_type": "simple_command",
+          "timestamp": 1634567890124,
+          "client_id": "ManualValveClient_1634567890123",
+          "activity": "ManualValveActivity",
+          "payload": {
+            "valve_name": "valve1",
+            "state": "ON",
+            "original_topic": "ACPIPL/valve1"
+          }
+        },
+        "simultaneous_simple_message": {
+          "topic": "ACPIPL/valve1",
+          "message": "ON"
+        }
+      },
+      "system_status": {
+        "published_to": "ACPIPL/manual_valve",
+        "message_type": "system_status",
+        "payload": {
+          "system_type": "string (manual_valve_control)",
+          "valve_details": {
+            "valve1": {
+              "state": "boolean",
+              "status_text": "string (ON|OFF)",
+              "original_mqtt_topic": "string"
+            },
+            "valve2": {
+              "state": "boolean",
+              "status_text": "string (ON|OFF)",
+              "original_mqtt_topic": "string"
+            },
+            "valve3": {
+              "state": "boolean",
+              "status_text": "string (ON|OFF)",
+              "original_mqtt_topic": "string"
+            }
+          },
+          "total_valves": "integer",
+          "active_valves": "integer",
+          "safety_rule": "string"
+        },
+        "example": {
+          "message_type": "system_status",
+          "timestamp": 1634567890123,
+          "client_id": "ManualValveClient_1634567890123",
+          "activity": "ManualValveActivity",
+          "payload": {
+            "system_type": "manual_valve_control",
+            "valve_details": {
+              "valve1": {
+                "state": true,
+                "status_text": "ON",
+                "original_mqtt_topic": "ACPIPL/valve1"
+              },
+              "valve2": {
+                "state": false,
+                "status_text": "OFF",
+                "original_mqtt_topic": "ACPIPL/valve2"
+              },
+              "valve3": {
+                "state": false,
+                "status_text": "OFF",
+                "original_mqtt_topic": "ACPIPL/valve3"
+              }
+            },
+            "total_valves": 3,
+            "active_valves": 1,
+            "safety_rule": "at_least_one_valve_must_be_on"
+          }
+        }
+      },
+      "connection_status": {
+        "published_to": "ACPIPL/manual_valve",
+        "message_type": "connection_status",
+        "payload": {
+          "mqtt_connected": "boolean",
+          "message": "string",
+          "connection_event": "string (connected|disconnected|reconnected|failed)"
+        },
+        "example": {
+          "message_type": "connection_status",
+          "timestamp": 1634567890123,
+          "client_id": "ManualValveClient_1634567890123",
+          "activity": "ManualValveActivity",
+          "payload": {
+            "mqtt_connected": true,
+            "message": "MQTT connected successfully",
+            "connection_event": "connected"
+          }
+        }
+      },
+      "navigation": {
+        "published_to": "ACPIPL/manual_valve",
+        "message_type": "navigation",
+        "payload": {
+          "navigation_action": "string (back|forward|activity_started|activity_resumed|activity_paused|activity_destroyed)",
+          "source_activity": "string",
+          "target_activity": "string"
+        },
+        "example": {
+          "message_type": "navigation",
+          "timestamp": 1634567890123,
+          "client_id": "ManualValveClient_1634567890123",
+          "activity": "ManualValveActivity",
+          "payload": {
+            "navigation_action": "back",
+            "source_activity": "ManualValveActivity",
+            "target_activity": "MainActivity"
+          }
+        }
+      },
+      "user_interaction": {
+        "published_to": "ACPIPL/manual_valve",
+        "message_type": "user_interaction",
+        "payload": {
+          "interaction_type": "string (warning_dialog|valve_switch_toggle|back_button_press)",
+          "action": "string (shown|clicked|dismissed)",
+          "details": "string"
+        },
+        "example": {
+          "message_type": "user_interaction",
+          "timestamp": 1634567890123,
+          "client_id": "ManualValveClient_1634567890123",
+          "activity": "ManualValveActivity",
+          "payload": {
+            "interaction_type": "warning_dialog",
+            "action": "shown",
+            "details": "At least one valve must remain ON"
+          }
+        }
+      },
+      "individual_valve_messages": {
+        "published_to": "Individual topics (ACPIPL/valve1, ACPIPL/valve2, ACPIPL/valve3)",
+        "format": "Simple string",
+        "possible_values": ["ON", "OFF"],
+        "examples": {
+          "valve1_on": {
+            "topic": "ACPIPL/valve1",
+            "message": "ON"
+          },
+          "valve2_off": {
+            "topic": "ACPIPL/valve2",
+            "message": "OFF"
+          },
+          "valve3_on": {
+            "topic": "ACPIPL/valve3",
+            "message": "ON"
+          }
+        }
+      }
+    },
+    "implementation_benefits": {
+      "dual_topic_advantages": [
+        "Simple automation can subscribe to individual valve topics for direct ON/OFF control",
+        "Complex systems can subscribe to single topic for detailed monitoring and logging",
+        "Backwards compatibility with existing simple MQTT subscribers",
+        "Forward compatibility with advanced monitoring systems",
+        "Reduced network traffic for simple control applications",
+        "Rich metadata available for debugging and analytics"
+      ],
+      "message_filtering": {
+        "single_topic_filtering": "Filter messages based on 'message_type' field",
+        "valve_specific_filtering": "Filter valve-specific messages using payload.valve_name",
+        "event_filtering": "Filter events using payload.event_type or payload.action",
+        "simple_topic_filtering": "Direct topic subscription for specific valves"
+      }
+    },
+    "usage_workflows": {
+      "valve_toggle_complete_workflow": {
+        "trigger": "User toggles valve2 from OFF to ON",
+        "step1_simple_message": {
+          "topic": "ACPIPL/valve2",
+          "message": "ON",
+          "timestamp": "immediate"
+        },
+        "step2_command_message": {
+          "topic": "ACPIPL/manual_valve",
+          "message": {
+            "message_type": "valve_command",
+            "timestamp": 1634567890123,
+            "client_id": "ManualValveClient_1634567890123",
+            "activity": "ManualValveActivity",
+            "payload": {
+              "valve_name": "valve2",
+              "action": "toggle",
+              "state": true,
+              "state_text": "ON",
+              "message": "Valve toggled successfully",
+              "original_mqtt_topic": "ACPIPL/valve2"
+            }
+          }
+        },
+        "step3_simple_command": {
+          "topic": "ACPIPL/manual_valve",
+          "message": {
+            "message_type": "simple_command",
+            "timestamp": 1634567890124,
+            "client_id": "ManualValveClient_1634567890123",
+            "activity": "ManualValveActivity",
+            "payload": {
+              "valve_name": "valve2",
+              "state": "ON",
+              "original_topic": "ACPIPL/valve2"
+            }
+          }
+        },
+        "step4_status_update": {
+          "topic": "ACPIPL/manual_valve",
+          "message": {
+            "message_type": "valve_status",
+            "timestamp": 1634567890125,
+            "client_id": "ManualValveClient_1634567890123",
+            "activity": "ManualValveActivity",
+            "payload": {
+              "event_type": "valve_toggled",
+              "message": "valve2 valve opened",
+              "valve_states": {
+                "valve1": true,
+                "valve2": true,
+                "valve3": false
+              },
+              "active_valves_count": 2
+            }
+          }
+        }
+      },
+      "safety_rejection_workflow": {
+        "trigger": "User tries to turn OFF the last remaining ON valve",
+        "step1_rejection_message": {
+          "topic": "ACPIPL/manual_valve",
+          "message": {
+            "message_type": "valve_command",
+            "payload": {
+              "valve_name": "valve1",
+              "action": "toggle_rejected",
+              "state": true,
+              "message": "At least one valve must remain ON"
+            }
+          }
+        },
+        "step2_no_simple_message": {
+          "note": "No simple message sent to individual topic because toggle was rejected"
+        },
+        "step3_warning_interaction": {
+          "topic": "ACPIPL/manual_valve",
+          "message": {
+            "message_type": "user_interaction",
+            "payload": {
+              "interaction_type": "warning_dialog",
+              "action": "shown",
+              "details": "At least one valve must remain ON"
+            }
+          }
+        }
+      },
+      "initialization_workflow": {
+        "trigger": "App starts up with default valve states (V1:ON, V2:OFF, V3:OFF)",
+        "step1_simple_messages": [
+          {
+            "topic": "ACPIPL/valve1",
+            "message": "ON"
+          },
+          {
+            "topic": "ACPIPL/valve2",
+            "message": "OFF"
+          },
+          {
+            "topic": "ACPIPL/valve3",
+            "message": "OFF"
+          }
+        ],
+        "step2_detailed_messages": [
+          {
+            "topic": "ACPIPL/manual_valve",
+            "message_type": "simple_command",
+            "for_each_valve": "Individual simple_command messages for each valve"
+          },
+          {
+            "topic": "ACPIPL/manual_valve",
+            "message_type": "valve_status",
+            "payload": {
+              "event_type": "initialization",
+              "message": "Initial valve states set"
+            }
+          },
+          {
+            "topic": "ACPIPL/manual_valve",
+            "message_type": "system_status",
+            "payload": "Complete system configuration"
+          }
+        ]
+      }
+    },
+    "integration_patterns": {
+      "simple_automation_client": {
+        "description": "Basic PLC or automation system that only needs ON/OFF control",
+        "subscription_pattern": [
+          "ACPIPL/valve1",
+          "ACPIPL/valve2",
+          "ACPIPL/valve3"
+        ],
+        "message_handling": "Direct string comparison: if (message == 'ON') { openValve(); }",
+        "benefits": ["Minimal processing", "Low bandwidth", "Simple implementation"]
+      },
+      "monitoring_system": {
+        "description": "SCADA or monitoring system that needs detailed information",
+        "subscription_pattern": ["ACPIPL/manual_valve"],
+        "message_handling": "JSON parsing with message_type filtering",
+        "benefits": ["Rich metadata", "System events", "User interactions", "Connection status"]
+      },
+      "hybrid_system": {
+        "description": "Advanced system that needs both control and monitoring",
+        "subscription_pattern": [
+          "ACPIPL/manual_valve",
+          "ACPIPL/valve1",
+          "ACPIPL/valve2",
+          "ACPIPL/valve3"
+        ],
+        "message_handling": "Dual processing: simple for control, JSON for logging",
+        "benefits": ["Best of both worlds", "Redundant information", "Fast control with detailed logging"]
+      }
+    },
+    "testing_and_debugging": {
+      "debug_methods": {
+        "debugBothTopicsConnection": "Tests publishing to both single and individual topics",
+        "forceFullMqttBothTopicsTest": "Comprehensive test with reconnection"
+      },
+      "verification_checklist": [
+        "Individual topics receive simple ON/OFF messages",
+        "Single topic receives detailed JSON messages",
+        "Safety rules are enforced (at least one valve ON)",
+        "Reconnection works for both message types",
+        "Initial states are published to both types",
+        "User interactions are logged to single topic"
+      ]
+    }
+  }
+}

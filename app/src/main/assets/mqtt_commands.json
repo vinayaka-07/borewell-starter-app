@@ -1,0 +1,233 @@
+{
+  "hmi_app_commands": {
+    "mqtt_configuration": {
+      "server_uri": "tcp://broker.hivemq.com:1883",
+      "client_id_prefix": "AndroidHMIClient_",
+      "qos": 1
+    },
+    "mqtt_topics": {
+      "publish_topics": {
+        "main_counter": "ACPIPL/motor",
+        "overload_setting": "hmi/overload",
+        "auto_valve_control": "hmi/auto_valve",
+        "auto_starter_control": "hmi/auto_starter",
+        "system_status": "hmi/system_status",
+        "voltage_readings": {
+          "voltage_ry": "hmi/voltage_ry",
+          "voltage_yb": "hmi/voltage_yb",
+          "voltage_br": "hmi/voltage_br"
+        },
+        "current_readings": {
+          "current_ry": "hmi/current_ry",
+          "current_yb": "hmi/current_yb",
+          "current_br": "hmi/current_br"
+        }
+      },
+      "subscribe_topics": {
+        "panel_status": "panel/status",
+        "remote_command": "hmi/remote_command"
+      }
+    },
+    "system_commands": {
+      "start_system": {
+        "command": "start",
+        "mqtt_topic": "ACPIPL/motor",
+        "mqtt_payload": "start",
+        "system_status_topic": "hmi/system_status",
+        "system_status_payload": "RUNNING",
+        "safety_checks": {
+          "voltage_range": {
+            "min": 380,
+            "max": 440
+          },
+          "current_check": "must_be_below_overload_value"
+        }
+      },
+      "stop_system": {
+        "command": "stop",
+        "mqtt_topic": "ACPIPL/motor",
+        "mqtt_payload": "stop",
+        "system_status_topic": "hmi/system_status",
+        "system_status_payload": "STOPPED",
+        "requires_confirmation": true
+      },
+      "emergency_stop": {
+        "trigger": "overload_protection",
+        "system_status_payload": "OVERLOAD_STOPPED",
+        "condition": "current_exceeds_overload_limit"
+      }
+    },
+    "control_commands": {
+      "overload_control": {
+        "decrease_overload": {
+          "action": "decrease",
+          "step": 1,
+          "min_value": 10,
+          "mqtt_topic": "hmi/overload",
+          "unit": "A"
+        },
+        "increase_overload": {
+          "action": "increase",
+          "step": 1,
+          "max_value": 100,
+          "mqtt_topic": "hmi/overload",
+          "unit": "A"
+        }
+      },
+      "auto_valve_control": {
+        "toggle_command": "toggle_auto_valve",
+        "mqtt_topic": "hmi/auto_valve",
+        "payloads": {
+          "enable": "ON",
+          "disable": "OFF"
+        }
+      },
+      "auto_starter_control": {
+        "toggle_command": "toggle_auto_starter",
+        "mqtt_topic": "hmi/auto_starter",
+        "payloads": {
+          "enable": "ON",
+          "disable": "OFF"
+        }
+      }
+    },
+    "remote_commands": {
+      "accepted_commands": {
+        "start": {
+          "command": "start",
+          "action": "start_system",
+          "case_sensitive": false
+        },
+        "stop": {
+          "command": "stop",
+          "action": "stop_system",
+          "case_sensitive": false
+        }
+      },
+      "remote_topic": "hmi/remote_command"
+    },
+    "electrical_readings": {
+      "voltage_phases": {
+        "ry_phase": {
+          "base_value": 415,
+          "variation_range": "±5V",
+          "mqtt_topic": "hmi/voltage_ry"
+        },
+        "yb_phase": {
+          "base_value": 415,
+          "variation_range": "±5V",
+          "mqtt_topic": "hmi/voltage_yb"
+        },
+        "br_phase": {
+          "base_value": 415,
+          "variation_range": "±5V",
+          "mqtt_topic": "hmi/voltage_br"
+        }
+      },
+      "current_phases": {
+        "ry_current": {
+          "running_base": 10,
+          "stopped_range": "0-2A",
+          "variation_range": "±3A",
+          "mqtt_topic": "hmi/current_ry"
+        },
+        "yb_current": {
+          "running_base": 10,
+          "stopped_range": "0-2A",
+          "variation_range": "±3A",
+          "mqtt_topic": "hmi/current_yb"
+        },
+        "br_current": {
+          "running_base": 10,
+          "stopped_range": "0-2A",
+          "variation_range": "±3A",
+          "mqtt_topic": "hmi/current_br"
+        }
+      },
+      "publishing_frequency": {
+        "update_interval": "1000ms",
+        "mqtt_publish_probability": "10%_chance_per_update"
+      }
+    },
+    "navigation_commands": {
+      "contact_us": {
+        "action": "open_activity",
+        "target": "ContactUsActivity"
+      },
+      "settings": {
+        "action": "open_activity",
+        "target": "SettingsActivity"
+      },
+      "manual_valve": {
+        "action": "open_activity_for_result",
+        "target": "ManualValveActivity",
+        "request_code": 100
+      }
+    },
+    "system_parameters": {
+      "overload_settings": {
+        "default_value": 30,
+        "min_value": 10,
+        "max_value": 100,
+        "unit": "A"
+      },
+      "safety_limits": {
+        "voltage_range": {
+          "min": 380,
+          "max": 440,
+          "unit": "V"
+        },
+        "monitoring_interval": 2000,
+        "simulation_interval": 1000
+      }
+    },
+    "ui_feedback": {
+      "toast_messages": {
+        "overload_set": "Overload set to {value}A",
+        "min_overload_reached": "Minimum overload value reached ({min}A)",
+        "max_overload_reached": "Maximum overload value reached ({max}A)",
+        "system_already_running": "System is already running",
+        "system_already_stopped": "System is already stopped",
+        "mqtt_connected": "MQTT Connected Successfully",
+        "mqtt_connection_failed": "MQTT Connection Failed: {error}",
+        "mqtt_connection_lost": "MQTT connection lost: {cause}",
+        "subscribed_topics": "Subscribed to MQTT topics",
+        "subscribe_failed": "Failed to subscribe to MQTT topics: {error}",
+        "status_update": "Status update: {message}"
+      },
+      "snackbar_messages": {
+        "auto_valve_enabled": "Auto Valve enabled",
+        "auto_valve_disabled": "Auto Valve disabled",
+        "auto_starter_enabled": "Auto Starter enabled",
+        "auto_starter_disabled": "Auto Starter disabled",
+        "system_started": "System Started Successfully",
+        "system_stopped": "System Stopped"
+      },
+      "dialog_messages": {
+        "stop_confirmation": {
+          "title": "Stop System",
+          "message": "Are you sure you want to stop the system?"
+        },
+        "safety_check_failed": {
+          "title": "Safety Check Failed",
+          "message": "Please check all safety conditions before starting the system."
+        },
+        "overload_protection": {
+          "title": "Overload Protection Triggered",
+          "message": "Current exceeded {limit}A limit. System automatically stopped for protection."
+        }
+      }
+    },
+    "data_persistence": {
+      "shared_preferences": {
+        "file_name": "electrical_panel",
+        "saved_parameters": {
+          "overload_value": "int",
+          "auto_valve": "boolean",
+          "auto_starter": "boolean",
+          "system_running": "boolean"
+        }
+      }
+    }
+  }
+}
